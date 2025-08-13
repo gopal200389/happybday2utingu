@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy Birthday 🎂</title>
+  <meta name="description" content="A memorable birthday wish website." />
+  <style>
+    :root{
+      --bg:#0b1220;
+      --card:#121a2b;
+      --accent:#ff67b3;
+      --accent-2:#ffd166;
+      --text:#e8eefc;
+      --muted:#aab3c9;
+      --shadow:0 10px 30px rgba(0,0,0,.25);
+      --radius:18px;
+      --radius-lg:26px;
+      --gap:14px;
+      --maxw:1100px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif}
+    a{color:inherit;text-decoration:none}
+    img,video{max-width:100%;display:block;border-radius:14px}
+
+    /* Hero */
+    .hero{
+      min-height:70vh;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      padding:72px 16px 32px;
+      background:
+        radial-gradient(1200px 600px at 10% -10%, rgba(255,103,179,.15), transparent 60%),
+        radial-gradient(900px 500px at 90% 0%, rgba(255,209,102,.12), transparent 55%),
+        linear-gradient(180deg, rgba(255,255,255,.02), transparent 30%);
+      position:relative;
+      overflow:hidden;
+    }
+    .title{
+      font-size:clamp(32px,6vw,58px);
+      line-height:1.1;
+      margin:0 0 10px;
+      letter-spacing:.6px;
+    }
+    .subtitle{
+      color:var(--muted);
+      font-size:clamp(14px,2.8vw,18px);
+      margin:0 auto 22px;
+      max-width:700px;
+    }
+    .pill{
+      display:inline-flex;align-items:center;gap:10px;
+      padding:10px 14px;border-radius:999px;
+      background:rgba(255,255,255,.06);backdrop-filter:blur(6px);
+      border:1px solid rgba(255,255,255,.08);box-shadow:var(--shadow);font-weight:600
+    }
+    .controls{display:flex;gap:10px;justify-content:center;margin-top:14px;flex-wrap:wrap}
+    .btn{
+      border:0;border-radius:999px;padding:12px 16px;cursor:pointer;font-weight:700;
+      background:linear-gradient(135deg,var(--accent),#ff4fa3);
+      color:#100a12;box-shadow:0 8px 22px rgba(255,79,163,.35);
+    }
+    .btn.secondary{
+      background:#1a2440;color:var(--text);border:1px solid rgba(255,255,255,.08);
+      box-shadow:var(--shadow)
+    }
+
+    /* Confetti (light) */
+    .confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+    .confetti span{
+      position:absolute;width:8px;height:14px;border-radius:2px;opacity:.85;
+      animation:fall linear infinite;
+    }
+    @keyframes fall{
+      0%{transform:translateY(-120%) rotate(0deg)}
+      100%{transform:translateY(120vh) rotate(720deg)}
+    }
+
+    /* Sections */
+    .wrap{max-width:var(--maxw);margin:0 auto;padding:22px 16px 70px}
+    .section{margin-top:36px}
+    .section h2{
+      font-size:clamp(22px,4.5vw,30px);margin:0 0 12px
+    }
+    .section p.lead{color:var(--muted);margin:0 0 18px}
+
+    /* Gallery grid */
+    .grid{
+      display:grid;gap:var(--gap);
+      grid-template-columns:repeat(12,1fr);
+    }
+    .card{
+      grid-column:span 12;
+      background:var(--card);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--radius);
+      padding:12px;
+      box-shadow:var(--shadow)
+    }
+    .photo{position:relative;overflow:hidden}
+    .caption{
+      margin-top:10px;font-size:.95rem;color:var(--muted)
+    }
+
+    /* Tiles */
+    .tile{
+      background:linear-gradient(180deg, rgba(255,255,255,.03), transparent 60%);
+      border:1px solid rgba(255,255,255,.06);
+      border-radius:var(--radius);
+      padding:10px;
+      transition:transform .15s ease, box-shadow .15s ease, border-color .15s ease;
+      cursor:pointer;
+    }
+    .tile:hover{transform:translateY(-2px);border-color:rgba(255,209,102,.35);box-shadow:0 10px 20px rgba(0,0,0,.25)}
+    .tile .note{margin-top:8px;color:var(--muted);font-size:.92rem}
+   .tile img {
+    max-width: 120px; /* smaller width */
+    height: 80px; /* fixed height for uniform size */
+    object-fit: cover; /* crops instead of stretching */
+    display: block;
+    margin: 0 10px 10px 0; /* space between images */
+    border-radius: 10px;
+    }
+
+
+
+    /* Responsive columns */
+    @media (min-width:640px){
+      .card,.tile{grid-column:span 6}
+    }
+    @media (min-width:980px){
+      .card,.tile{grid-column:span 4}
+    }
+
+    /* Lightbox */
+    .lightbox{
+      position:fixed;inset:0;background:rgba(0,0,0,.8);
+      display:none;align-items:center;justify-content:center;padding:20px;z-index:1000
+    }
+    .lightbox.open{display:flex}
+    .lightbox-content{
+      width:min(100%, 1000px);
+      max-height:90vh;display:flex;flex-direction:column;gap:10px
+    }
+    .lightbox-media{width:100%;max-height:76vh;border-radius:14px}
+    .lightbox-caption{color:#dce6ff;text-align:center}
+    .lightbox-close{
+      position:absolute;top:14px;right:14px;border:0;border-radius:999px;
+      background:#0f1729;color:#fff;padding:10px 14px;cursor:pointer
+    }
+
+    /* Footer surprise */
+    .surprise{
+      margin-top:28px;padding:18px;border-radius:var(--radius-lg);
+      background:linear-gradient(135deg, rgba(255,103,179,.16), rgba(255,209,102,.10));
+      border:1px solid rgba(255,255,255,.08)
+    }
+    .reveal{margin-top:10px}
+    .hidden{display:none}
+
+    /* Small helper badges */
+    .badge{
+      display:inline-block;padding:6px 10px;border-radius:999px;
+      background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);
+      font-size:.82rem;color:var(--muted)
+    }
+
+    /* Video grid tighter text */
+    .vlabel{margin-top:8px;font-size:.92rem;color:var(--muted)}
+    
+
+  </style>
+</head>
+<body>
+
+  <!-- ===== Hero ===== -->
+  <header class="hero">
+    <div>
+      <div class="pill">💖 For my dearest best friend</div>
+      <h1 class="title">Happy Birthday,My dear  <span id="friendName">Tingu🤩💖</span>🎂✨</h1>
+      <p class="subtitle">
+        On your special day, I wish you boundless joy, endless smiles, and the strength to turn every dream into reality.
+May your hard work bring you the sweetest success, and may every step you take lead you to new heights.
+Wherever you go, may you spread light, inspiration, and happiness.
+May life gift you love, success, and deep fulfillment always. ❤️✨💫
+      </p>
+      <div class="controls">
+        <button id="playBtn" class="btn">▶️ Play Birthday Song</button>
+        <button id="pauseBtn" class="btn secondary">⏸ Pause</button>
+      </div>
+      <div style="margin-top:10px"><span class="badge">Tip: tap any photo/video to view fullscreen</span></div>
+    </div>
+
+    <!-- Confetti pieces (lightweight) -->
+    <div class="confetti" aria-hidden="true" id="confetti"></div>
+  </header>
+
+  <!-- Background audio (user-gesture to play) -->
+  <audio id="bgm" loop preload="auto">
+    <!-- REPLACE_: put your mp3 here -->
+    <source src="assets/music/happy-birthday.mp3" type="audio/mpeg" />
+  </audio>
+
+  <main class="wrap">
+
+    <!-- ===== Intro Message ===== -->
+    <section class="section">
+      <h2>My Birthday Wish For You 💌</h2>
+      <p class="lead">
+        On your special day, I wish you endless smiles, bold dreams, and all the happiness your heart can hold.
+        You make the ordinary feel magical. Thank you for being you. 🫶
+      </p>
+    </section>
+
+    <!-- ===== 4 Photo Galleries (each photo with message) ===== -->
+    <section class="section" id="photos">
+      <h2>Photo Memories 📸</h2>
+      <p class="lead">Each photo has a message from me to you.</p>
+      
+      <h3 style="margin-top:22px">Memorable Moments With you🤩🌟😇</h3>
+      <div class="grid">
+        <div class="tile" data-type="image" data-src="assets/photos/main1408.jpg" data-caption="This are the very memorable pics that pick by you, you ara so kind suniana keep smiling suniana.">
+          <img src="assets/photos/main1408.jpg" alt="Trip 1"><div class="note">This are the very memorable pics that pick by you, you ara so kind suniana keep smiling suniana.</div>
+        </div>
+        <div class="tile" data-type="image" data-src="assets/photos/m1.jpg" data-caption="Tumhi dilel online j1, Chai, Badam Shek, Khamang, Roj Bagun Baghun Khaun gheto mi 👌">
+          <img src="assets/photos/m1.jpg" alt="Trip 2"><div class="note">Tumhi dilel online j1, Chai, Badam Shek, Khamang, Roj Bagun Baghun Khaun gheto mi 👌</div>
+        </div>
+        <div class="tile" data-type="image" data-src="assets/photos/m2.jpg" data-caption="Mi aajari astana tu mazi keleli Selfie wali Echha ani Smiling ani dole puslyanantr chi smile, Keep Smiling every day my dear tingu I am Always with you.">
+          <img src="assets/photos/m2.jpg" alt="Trip 3"><div class="note">Mi aajari astana tu mazi keleli Selfie wali Echha ani Smiling ani dole puslyanantr chi smile, Keep Smiling every day my dear tingu I am Always with you.</div>
+        </div>
+        <div class="tile" data-type="image" data-src="assets/photos/m3.jpg" data-caption="Ghari let aalyavr mla j1 detana,mazya sathi lolipop ghetana ani nehmi wishes detana, dogh college mdhun ghri gelyanantr pani cha snp taktana ani pani detana roj asch pani dejo re.....">
+          <img src="assets/photos/m3.jpg" alt="Trip 4"><div class="note">Ghari let aalyavr mla j1 detana,mazya sathi lolipop ghetana ani nehmi wishes detana, dogh college mdhun ghri gelyanantr pani cha snp taktana ani pani detana roj asch pani dejo re.....</div>
+        </div>
+        <div class="tile" data-type="image" data-src="assets/photos/main140823.jpg" data-caption="Tuze photos mi kadhtana tu shine krtana ani tuze dole mdhe tuze goal distat keep shining tingu doctor be focus Tingu🤩💖">
+          <img src="assets/photos/main140823.jpg" alt="Trip 5"><div class="note">Tuze photos mi kadhtana tu shine krtana ani tuze dole mdhe tuze goal distat keep shining tingu doctor be focus Tingu🤩💖</div>
+        </div>
+        <div class="tile" data-type="image" data-src="assets/photos/20240209_144607.jpg" data-caption="The world is prettier with you, The Whole world is yours tingu hunt your goal and give me success wali smiling.">
+          <img src="assets/photos/20240209_144607.jpg" alt="Trip 6"><div class="note">The world is prettier with you, The Whole world is yours tingu hunt your goal and give me success wali smiling.</div>
+        </div>
+      </div>
+
+    </section>
+    <section id="name-meaning" style="padding: 20px; background: #d29b68; border-radius: 12px; margin: 30px auto; width: 90%; max-width: 600px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+    <h2 style="text-align:center; color: #ff6600; font-family: 'Segoe UI', sans-serif;">🌸 Sunaina Name Meaning 🌸</h2>
+    <ul style="list-style: none; padding: 0; font-size: 18px; line-height: 1.8; font-family: 'Segoe UI', sans-serif;">
+        <li><strong>S</strong> – Strong & Supportive 🤝</li>
+        <li><strong>U</strong> – Unstoppable Dreamer 🌟</li>
+        <li><strong>N</strong> – Noble & Kind-hearted 💖</li>
+        <li><strong>A</strong> – Admirable & Ambitious 🚀</li>
+        <li><strong>I</strong> – Inspirational Soul ✨</li>
+        <li><strong>N</strong> – Nurturing & Caring 🌼</li>
+        <li><strong>A</strong> – Amazing Friend Forever 💎</li>
+    </ul>
+    </section>
+    <!-- ===== Final Surprise / Message ===== -->
+    <section class="section">
+      <div class="surprise">
+        <h2>One Last Thing… 🎁</h2>
+        <p class="lead">I wrote you a little note. Click the button to reveal it.</p>
+        <button class="btn reveal" id="revealBtn">💝 Reveal Message</button>
+        <div id="secret" class="hidden">
+          <p style="margin-top:12px">
+            <p><strong>Happy Birthday to my dearest and most special friend! 🎉💐</strong></p>
+            <p>Happy Birthday to my close heart. ❤️ Today is not just your day, it’s a day I also celebrate — because this was the day you came into this world and into my life, bringing the priceless gift of our friendship.</p>
+            <p>Even if mistakes happen, take them as lessons and keep moving forward. Always keep your focus on your goals. And remember — no matter what, whenever you feel the need, I will always be here for you, every single moment, standing by your side.</p>
+            <p>You’re more than just my best friend, you’re my safe space, my support, and my source of inspiration. May your life be filled with endless joy, success, good health, and peace. May all your dreams come true, your hard work always bear fruit, and may your smile — that makes the world brighter — never fade.</p>
+            <p>With the blessings of the Almighty, may your life be full of love, harmony, and prosperity. And may our friendship remain strong forever — no matter the time, distance, or circumstances.</p>
+            <p>🎂✨ Happy Birthday, My Special Friend! ✨🎂</p>
+            <p>💌 These wishes from your Letcurrent. 💌</p>
+          </p>
+          <!-- Optional: link a final surprise video -->
+          <!-- <video src="assets/videos/surprise.mp4" controls style="margin-top:10px"></video> -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ===== Lightbox (images & videos) ===== -->
+  <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Media viewer">
+    <button class="lightbox-close" id="lbClose">✕</button>
+    <div class="lightbox-content">
+      <div id="lbContainer"></div>
+      <div class="lightbox-caption" id="lbCaption"></div>
+    </div>
+  </div>
+
+  <script>
+    // ---------- Music Controls ----------
+    const audio = document.getElementById('bgm');
+    const playBtn = document.getElementById('playBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    playBtn.addEventListener('click', async () => { try { await audio.play(); } catch(e){} });
+    pauseBtn.addEventListener('click', () => audio.pause());
+
+    // ---------- Confetti (lightweight particles) ----------
+    const confetti = document.getElementById('confetti');
+    const colors = ['#ff67b3','#ffd166','#7ed957','#8ab4ff','#ff9eb8','#fff176'];
+    const pieces = 60;
+    for(let i=0;i<pieces;i++){
+      const s = document.createElement('span');
+      const left = Math.random()*100, delay = Math.random()*4, dur = 5+Math.random()*5;
+      s.style.left = left+'%';
+      s.style.top = '-10%';
+      s.style.background = colors[i%colors.length];
+      s.style.animationDuration = dur+'s';
+      s.style.animationDelay = delay+'s';
+      s.style.transform = `translateY(-120%) rotate(${Math.random()*360}deg)`;
+      confetti.appendChild(s);
+    }
+
+    // ---------- Lightbox for images & videos ----------
+    const lb = document.getElementById('lightbox');
+    const lbContainer = document.getElementById('lbContainer');
+    const lbCaption = document.getElementById('lbCaption');
+    const lbClose = document.getElementById('lbClose');
+
+    function openLightbox({type, src, caption}){
+      lbContainer.innerHTML = '';
+      if(type === 'image'){
+        const img = document.createElement('img');
+        img.src = src; img.alt = caption || 'Photo'; img.className = 'lightbox-media';
+        lbContainer.appendChild(img);
+      } else if(type === 'video'){
+        const vid = document.createElement('video');
+        vid.src = src; vid.controls = true; vid.autoplay = true; vid.playsInline = true; vid.className = 'lightbox-media';
+        lbContainer.appendChild(vid);
+      }
+      lbCaption.textContent = caption || '';
+      lb.classList.add('open');
+    }
+    function closeLightbox(){ lb.classList.remove('open'); lbContainer.innerHTML=''; }
+    lbClose.addEventListener('click', closeLightbox);
+    lb.addEventListener('click', (e)=>{ if(e.target === lb) closeLightbox(); });
+    document.addEventListener('keydown', (e)=>{ if(e.key==='Escape') closeLightbox(); });
+
+    // Delegate clicks from all tiles
+    document.addEventListener('click', (e)=>{
+      const tile = e.target.closest('.tile');
+      if(!tile) return;
+      const type = tile.dataset.type; const src = tile.dataset.src; const caption = tile.dataset.caption || '';
+      if(type && src){ openLightbox({type, src, caption}); }
+    });
+
+    // ---------- Hover-play previews for videos ----------
+    document.querySelectorAll('.tile video').forEach(v=>{
+      v.addEventListener('mouseenter',()=>{ v.muted = true; v.play().catch(()=>{}); });
+      v.addEventListener('mouseleave',()=>{ v.pause(); v.currentTime = 0; });
+      v.addEventListener('click', (e)=> e.preventDefault()); // open lightbox instead via delegation
+    });
+
+    // ---------- Reveal final message ----------
+    document.getElementById('revealBtn').addEventListener('click', ()=>{
+      document.getElementById('secret').classList.toggle('hidden');
+    });
+
+    // ---------- Optional: set your friend's name once here ----------
+    // document.getElementById('friendName').textContent = 'Sunaina';
+
+    // ---------- Simple offline tip ----------
+    // All assets are local paths, so this works 100% offline when opened from your filesystem.
+  </script>
+</body>
+</html>
